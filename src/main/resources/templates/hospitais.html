@@ -74,6 +74,7 @@
         <th>Responsável</th>
         <th>Telefone</th>
         <th>Situação</th>
+        <th>Ações</th>
       </tr>
     </thead>
     <tbody>
@@ -86,6 +87,15 @@
         <td>
           <span th:class="${h.ativo} ? 'badge badge-disponivel' : 'badge badge-cancelada'"
                 th:text="${h.ativo} ? 'Ativo' : 'Inativo'"></span>
+        </td>
+        <td>
+          <form th:if="${h.ativo}" th:action="'/hospitais/' + ${h.id} + '/desativar'" method="post" style="display:inline;"
+                onsubmit="return confirm('Desativar este hospital? Ele deixa de poder fazer novas requisições, mas o histórico é mantido.');">
+            <button type="submit" class="btn-primary btn-sm" style="background:#dc2626;">Desativar</button>
+          </form>
+          <form th:unless="${h.ativo}" th:action="'/hospitais/' + ${h.id} + '/reativar'" method="post" style="display:inline;">
+            <button type="submit" class="btn-primary btn-sm">Reativar</button>
+          </form>
         </td>
       </tr>
     </tbody>
