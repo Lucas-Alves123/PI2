@@ -70,8 +70,15 @@ public class Hospital {
         this.unidades.add(u);
     }
 
-    public void desativar() { this.ativo = false; }
-    public void ativar() { this.ativo = true; }
+    public void desativar() {
+        if (!this.ativo) throw new RegraDeNegocioException("Hospital já está inativo.");
+        this.ativo = false;
+    }
+
+    public void reativar() {
+        if (this.ativo) throw new RegraDeNegocioException("Hospital já está ativo.");
+        this.ativo = true;
+    }
 
     public Long getId() { return id; }
     public String getNome() { return nome; }

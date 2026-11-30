@@ -40,5 +40,20 @@ public class HospitalService {
         }
         return hospitalRepository.save(new Hospital(nome, cnpj, logradouro, cidade, estado, telefone, email, responsavel));
     }
+
+    @Transactional
+    public void desativar(Long hospitalId) {
+        buscar(hospitalId).desativar();
+    }
+
+    @Transactional
+    public void reativar(Long hospitalId) {
+        buscar(hospitalId).reativar();
+    }
+
+    private Hospital buscar(Long hospitalId) {
+        return hospitalRepository.findById(hospitalId)
+                .orElseThrow(() -> new RegraDeNegocioException("Hospital não encontrado: " + hospitalId));
+    }
 }
 
