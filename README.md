@@ -91,7 +91,11 @@ br.cesar.rotavital/
     └── RegraDeNegocioException.java
 ```
 
-Em relação à árvore planejada na Parte 2, os objetos de valor `TipoSanguineo` e `Validade` ficaram no pacote `shared` para serem compartilhados entre `estoque` e `requisicao` sem duplicar regra de negócio.
+Diferenças em relação ao plano original da Parte 2:
+- Os objetos de valor `TipoSanguineo` e `Validade` ficaram no pacote `shared` para serem compartilhados entre `estoque` e `requisicao` sem duplicar regra de negócio.
+- Os contextos conceituais de Requisição e Alocação (`dominio.md`) foram consolidados no módulo `requisicao` para manter as invariantes do agregado na mesma transação.
+- Os eventos `AlertaTemperatura` (Telemetria -> Notificação) e de estoque (Estoque -> Notificação), previstos no mapa de contextos, não foram implementados nesta versão (foram implementados `RequisicaoAtendida` e `GuiaEntregue`).
+- A Expedição consulta a Requisição chamando a interface pública `RequisicaoService` diretamente, em vez de aguardar o evento `RequisicaoAtendida` como previsto inicialmente no plano.
 
 ### Onde estão o agregado, os objetos de valor e os eventos
 
@@ -141,8 +145,8 @@ Conforme a política PO-CESAR-021 (categoria Condicionado), o uso de ferramentas
 
 | Etapa | Ferramenta | Finalidade | Validação feita pelo grupo |
 |-------|------------|------------|----------------------------|
-| Documentação de arquitetura (`docs/arquitetura/`) | Assistente de IA (LLM) | Apoio na formatação dos textos de subdomínios, glossário, ADRs e diagramas Mermaid. | Revisão pelo grupo comparando com os conteúdos das aulas 006 e 007. |
-| Especificação e BDD (`specs/`, `.feature`) | Assistente de IA (LLM) | Estruturação inicial da spec e escrita dos cenários Dado/Quando/Então. | Conferência das regras de negócio e execução dos cenários no Cucumber. |
-| Código de domínio e camadas | Assistente de IA (LLM) | Apoio na refatoração de pacotes, criação dos objetos de valor e eventos do Spring. | Testes unitários cobrindo as invariantes do agregado e verificação de dependências com ArchUnit. |
-| Testes e pipeline CI/CD | Assistente de IA (LLM) | Apoio na configuração do JUnit 5, Cucumber e GitHub Actions. | Execução local com `./mvnw verify` e checagem da esteira no GitHub. |
+| Documentação de arquitetura (`docs/arquitetura/`) | Gemini e Claude | Apoio na formatação dos textos de subdomínios, glossário, ADRs e diagramas Mermaid. | Revisão pelo grupo comparando com os conteúdos das aulas 006 e 007. |
+| Especificação e BDD (`specs/`, `.feature`) | Gemini e Claude | Estruturação inicial da spec e escrita dos cenários Dado/Quando/Então. | Conferência das regras de negócio e execução dos cenários no Cucumber. |
+| Código de domínio e camadas | Gemini e Claude | Apoio na refatoração de pacotes, criação dos objetos de valor e eventos do Spring. | Testes unitários cobrindo as invariantes do agregado e verificação de dependências com ArchUnit. |
+| Testes e pipeline CI/CD | Gemini e Claude | Apoio na configuração do JUnit 5, Cucumber e GitHub Actions. | Execução local com `./mvnw verify` e checagem da esteira no GitHub. |
 | Orçamento (`docs/arquitetura/orcamento.md`) | Calculadoras oficiais de nuvem | Os valores não foram gerados por IA; o assistente ajudou apenas na montagem das tabelas. | Consulta direta na calculadora oficial da AWS com registro de região e data. |

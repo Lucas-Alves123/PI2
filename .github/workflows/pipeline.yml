@@ -68,7 +68,7 @@ jobs:
           HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
           if [ -n "$HOOK_URL" ]; then
-            curl -sSf "$HOOK_URL" > /dev/null
+            curl -sSf -X POST "$HOOK_URL" > /dev/null
             echo "Deploy disparado no Render com sucesso."
           else
             echo "RENDER_DEPLOY_HOOK_URL nao configurado; executando validacao de container na esteira."
@@ -80,13 +80,15 @@ jobs:
           DB_PASSWORD: rotavital_ci_smoke
         run: |
           if [ -n "$APP_URL" ]; then
-            for i in $(seq 1 12); do
+            sleep 30
+            for i in $(seq 1 36); do
               if curl -sSf "$APP_URL/actuator/health" | grep -q '"status":"UP"'; then
                 echo "Smoke test em producao ($APP_URL) passou!"
                 exit 0
               fi
-              sleep 10
+              sleep 15
             done
+            echo "Smoke test em producao ($APP_URL) falhou apos aguardar o deploy."
             exit 1
           else
             docker compose up -d --build
