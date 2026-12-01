@@ -32,6 +32,8 @@
     <div class="user-badge">Operador Ativo: admin</div>
   </header>
 
+  <div class="alert-error" th:if="${erro}" th:text="${erro}" style="margin-bottom: 16px;"></div>
+
   <div class="cards-grid">
     <div class="card">
       <div class="title">Total de Bolsas</div>

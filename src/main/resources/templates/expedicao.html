@@ -31,6 +31,8 @@
     <h1>Gestão de Expedições e Entregas</h1>
   </header>
 
+  <div class="alert-error" th:if="${erro}" th:text="${erro}" style="margin-bottom: 16px;"></div>
+
   <h2 style="font-size: 1.1rem; margin-bottom: 10px;">Nova Expedição</h2>
   <p th:if="${#lists.isEmpty(prontasParaExpedir)}" style="color:#666; margin-bottom: 10px;">
     Nenhuma requisição pronta para expedir no momento. Quando uma solicitação for totalmente atendida

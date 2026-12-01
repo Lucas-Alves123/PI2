@@ -31,6 +31,8 @@
     <h1>Solicitações Hospitalares e Alocação Inteligente</h1>
   </header>
 
+  <div class="alert-error" th:if="${erro}" th:text="${erro}" style="margin-bottom: 16px;"></div>
+
   <h2 style="font-size: 1.1rem; margin-bottom: 10px;">Registrar Nova Solicitação Hospitalar</h2>
   <form class="compact-form" action="/requisicoes/criar" method="post">
     <div class="form-group">
