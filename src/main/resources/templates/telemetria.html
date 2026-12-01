@@ -20,6 +20,9 @@
     <a href="/expedicao">🚚 Expedição</a>
     <a href="/telemetria" class="active">🌡️ Telemetria</a>
   </nav>
+  <form th:action="@{/logout}" method="post" class="logout-form">
+    <button type="submit" class="logout-btn">🚪 Sair</button>
+  </form>
 </aside>
 
 <main class="content">

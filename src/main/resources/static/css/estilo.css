@@ -443,3 +443,28 @@ body.login-body {
     display: none;
   }
 }
+
+aside.sidebar .logout-form {
+  padding: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+aside.sidebar .logout-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: #94a3b8;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+aside.sidebar .logout-btn:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #f8fafc;
+}
