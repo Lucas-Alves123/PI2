@@ -20,7 +20,8 @@ public class ExpedicaoWebController {
 
     @GetMapping
     public String listar(Model model) {
-        model.addAttribute("guias", expedicaoService.listarGuias());
+        model.addAttribute("emAndamento", expedicaoService.listarEmAndamento());
+        model.addAttribute("historico", expedicaoService.listarHistorico());
         model.addAttribute("prontasParaExpedir", requisicaoService.listarProntasParaExpedicao());
         return "expedicao";
     }
@@ -41,6 +42,12 @@ public class ExpedicaoWebController {
     @PostMapping("/{id}/entregar")
     public String entregar(@PathVariable Long id) {
         expedicaoService.confirmarEntrega(id);
+        return "redirect:/expedicao";
+    }
+
+    @PostMapping("/{id}/cancelar")
+    public String cancelar(@PathVariable Long id) {
+        expedicaoService.cancelar(id);
         return "redirect:/expedicao";
     }
 }

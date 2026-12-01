@@ -66,6 +66,11 @@ public class RequisicaoService {
     }
 
     @Transactional
+    public void retornarDaExpedicao(Long requisicaoId) {
+        buscar(requisicaoId).retornarDaExpedicao();
+    }
+
+    @Transactional
     public void concluir(Long requisicaoId) {
         buscar(requisicaoId).marcarConcluida();
     }

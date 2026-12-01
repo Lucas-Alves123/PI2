@@ -82,6 +82,20 @@ public class GuiaExpedicao {
         this.entregaEm = OffsetDateTime.now();
     }
 
+    public void cancelar() {
+        if (this.status == StatusExpedicao.ENTREGUE) {
+            throw new RegraDeNegocioException("Guia já entregue não pode ser cancelada.");
+        }
+        if (this.status == StatusExpedicao.CANCELADA) {
+            throw new RegraDeNegocioException("Guia já está cancelada.");
+        }
+        this.status = StatusExpedicao.CANCELADA;
+    }
+
+    public boolean estaEmAndamento() {
+        return this.status == StatusExpedicao.PREPARANDO || this.status == StatusExpedicao.EM_TRANSITO;
+    }
+
     public Long getId() { return id; }
     public String getNumero() { return numero; }
     public Long getRequisicaoId() { return requisicaoId; }
@@ -91,6 +105,7 @@ public class GuiaExpedicao {
     public StatusExpedicao getStatus() { return status; }
     public OffsetDateTime getSaidaEm() { return saidaEm; }
     public OffsetDateTime getEntregaEm() { return entregaEm; }
+    public OffsetDateTime getCriadoEm() { return criadoEm; }
     public Set<Long> getBolsasIds() { return bolsasIds; }
 }
 
