@@ -3,6 +3,7 @@ package br.cesar.rotavital.expedicao.negocio.aplicacao;
 import br.cesar.rotavital.expedicao.dados.GuiaExpedicaoRepositoryJpa;
 import br.cesar.rotavital.expedicao.negocio.dominio.GuiaExpedicao;
 import br.cesar.rotavital.expedicao.negocio.dominio.StatusExpedicao;
+import br.cesar.rotavital.expedicao.negocio.dominio.eventos.GuiaCancelada;
 import br.cesar.rotavital.expedicao.negocio.dominio.eventos.GuiaEntregue;
 import br.cesar.rotavital.requisicao.negocio.aplicacao.RequisicaoParaExpedicao;
 import br.cesar.rotavital.requisicao.negocio.aplicacao.RequisicaoService;
@@ -31,8 +32,15 @@ public class ExpedicaoService {
     }
 
     @Transactional(readOnly = true)
-    public List<GuiaExpedicao> listarGuias() {
-        return guiaRepository.findAll();
+    public List<GuiaExpedicao> listarEmAndamento() {
+        return guiaRepository.findByStatusInOrderByCriadoEmDesc(
+                List.of(StatusExpedicao.PREPARANDO, StatusExpedicao.EM_TRANSITO));
+    }
+
+    @Transactional(readOnly = true)
+    public List<GuiaExpedicao> listarHistorico() {
+        return guiaRepository.findByStatusInOrderByCriadoEmDesc(
+                List.of(StatusExpedicao.ENTREGUE, StatusExpedicao.CANCELADA));
     }
 
     @Transactional
@@ -54,6 +62,13 @@ public class ExpedicaoService {
         GuiaExpedicao guia = buscar(guiaId);
         guia.confirmarEntrega();
         eventos.publishEvent(new GuiaEntregue(guia.getId(), guia.getNumero(), guia.getRequisicaoId(), guia.getHospitalId()));
+    }
+
+    @Transactional
+    public void cancelar(Long guiaId) {
+        GuiaExpedicao guia = buscar(guiaId);
+        guia.cancelar();
+        eventos.publishEvent(new GuiaCancelada(guia.getId(), guia.getNumero(), guia.getRequisicaoId(), guia.getHospitalId()));
     }
 
     @Transactional(readOnly = true)

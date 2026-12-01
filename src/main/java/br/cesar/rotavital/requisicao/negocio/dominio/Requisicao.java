@@ -161,6 +161,15 @@ public class Requisicao {
         this.atualizadoEm = OffsetDateTime.now();
     }
 
+    /** A guia foi cancelada: o pedido continua valendo, com as mesmas bolsas reservadas, e pode ganhar nova guia. */
+    public void retornarDaExpedicao() {
+        if (this.status != StatusRequisicao.EM_EXPEDICAO) {
+            throw new RegraDeNegocioException("Apenas requisições em expedição podem retornar para atendida.");
+        }
+        this.status = StatusRequisicao.ATENDIDA;
+        this.atualizadoEm = OffsetDateTime.now();
+    }
+
     public void marcarConcluida() {
         if (this.status != StatusRequisicao.EM_EXPEDICAO) {
             throw new RegraDeNegocioException("Apenas requisições em expedição podem ser concluídas.");

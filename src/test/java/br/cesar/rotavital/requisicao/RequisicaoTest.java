@@ -107,6 +107,26 @@ class RequisicaoTest {
     }
 
     @Test
+    void deveVoltarParaAtendidaQuandoAGuiaForCancelada() {
+        Requisicao req = requisicaoPadrao();
+        req.adicionarAlocacao(100L, LocalDate.now().plusDays(10));
+        req.adicionarAlocacao(200L, LocalDate.now().plusDays(20));
+        req.marcarEmExpedicao();
+
+        req.retornarDaExpedicao();
+
+        assertThat(req.getStatus()).isEqualTo(StatusRequisicao.ATENDIDA);
+        assertThat(req.bolsasAlocadas()).containsExactlyInAnyOrder(100L, 200L);
+    }
+
+    @Test
+    void naoDeveRetornarDaExpedicaoSemEstarEmExpedicao() {
+        Requisicao req = requisicaoPadrao();
+        assertThatThrownBy(req::retornarDaExpedicao)
+                .isInstanceOf(RegraDeNegocioException.class);
+    }
+
+    @Test
     void naoDeveConcluirSemPassarPelaExpedicao() {
         Requisicao req = requisicaoPadrao();
         assertThatThrownBy(req::marcarConcluida)

@@ -27,9 +27,13 @@
     <h1>Gestão de Expedições e Entregas</h1>
   </header>
 
+  <h2 style="font-size: 1.1rem; margin-bottom: 10px;">Nova Expedição</h2>
+  <p th:if="${#lists.isEmpty(prontasParaExpedir)}" style="color:#666; margin-bottom: 10px;">
+    Nenhuma requisição pronta para expedir no momento. Quando uma solicitação for totalmente atendida
+    em <a href="/requisicoes">Solicitações</a>, ela aparece aqui para gerar a guia.
+  </p>
   <div th:if="${not #lists.isEmpty(prontasParaExpedir)}">
-    <h2 style="font-size: 1.1rem; margin-bottom: 10px;">Requisições Prontas para Expedir</h2>
-    <form class="compact-form" action="/expedicao/gerar-guia" method="post">
+    <form class="compact-form" th:action="@{/expedicao/gerar-guia}" method="post">
       <div class="form-group">
         <label>Requisição Atendida</label>
         <select name="requisicaoId">
@@ -45,7 +49,7 @@
     </form>
   </div>
 
-  <h2 style="margin-top: 25px; font-size: 1.1rem;">Guias de Expedição</h2>
+  <h2 style="margin-top: 25px; font-size: 1.1rem;">Expedições em Andamento</h2>
   <table class="data-table">
     <thead>
       <tr>
@@ -59,7 +63,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr th:each="g : ${guias}">
+      <tr th:each="g : ${emAndamento}">
         <td th:text="${g.numero}"></td>
         <td th:text="'REQ #' + ${g.requisicaoId}"></td>
         <td th:text="${g.responsavel}"></td>
@@ -73,10 +77,41 @@
           <form th:if="${g.status.name() == 'EM_TRANSITO'}" th:action="'/expedicao/' + ${g.id} + '/entregar'" method="post" style="display:inline;">
             <button type="submit" class="btn-primary btn-sm" style="background:#15803d;">✅ Confirmar Entrega</button>
           </form>
+          <form th:action="'/expedicao/' + ${g.id} + '/cancelar'" method="post" style="display:inline;"
+                onsubmit="return confirm('Cancelar esta expedição? A requisição volta para a lista de prontas para expedir, com as mesmas bolsas reservadas.');">
+            <button type="submit" class="btn-primary btn-sm" style="background:#dc2626;">✖ Cancelar</button>
+          </form>
         </td>
       </tr>
-      <tr th:if="${#lists.isEmpty(guias)}">
-        <td colspan="7" style="text-align:center;color:#888;">Nenhuma guia emitida ainda.</td>
+      <tr th:if="${#lists.isEmpty(emAndamento)}">
+        <td colspan="7" style="text-align:center;color:#888;">Nenhuma expedição em andamento.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin-top: 25px; font-size: 1.1rem;">Histórico de Expedições</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Nº Guia</th>
+        <th>Requisição</th>
+        <th>Responsável</th>
+        <th>Saída</th>
+        <th>Entrega</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="g : ${historico}">
+        <td th:text="${g.numero}"></td>
+        <td th:text="'REQ #' + ${g.requisicaoId}"></td>
+        <td th:text="${g.responsavel}"></td>
+        <td th:text="${g.saidaEm != null ? #temporals.format(g.saidaEm, 'dd/MM HH:mm') : '—'}"></td>
+        <td th:text="${g.entregaEm != null ? #temporals.format(g.entregaEm, 'dd/MM HH:mm') : '—'}"></td>
+        <td><span th:class="'badge badge-' + ${#strings.toLowerCase(g.status)}" th:text="${g.status}"></span></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(historico)}">
+        <td colspan="6" style="text-align:center;color:#888;">Nenhuma expedição encerrada ainda.</td>
       </tr>
     </tbody>
   </table>
