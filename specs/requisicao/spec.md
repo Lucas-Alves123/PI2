@@ -32,6 +32,7 @@ Permitir que o atendente registre uma requisição de hemocomponentes para um ho
 ## Eventos
 - `RequisicaoAtendida`: publicado pelo contexto de Requisição quando o pedido é totalmente atendido e consumido pelo contexto de Notificação.
 - `GuiaEntregue`: publicado pelo contexto de Expedição na entrega e consumido por Requisição e Notificação.
+- `GuiaCancelada`: publicado pelo contexto de Expedição quando uma guia em preparação ou em trânsito é cancelada; consumido por Requisição (que volta para `ATENDIDA`, mantendo as bolsas reservadas) e por Notificação.
 
 ## Fora do escopo
 - Roteirização de frota externa.

@@ -1,5 +1,6 @@
 package br.cesar.rotavital.notificacao.negocio.aplicacao;
 
+import br.cesar.rotavital.expedicao.negocio.dominio.eventos.GuiaCancelada;
 import br.cesar.rotavital.expedicao.negocio.dominio.eventos.GuiaEntregue;
 import br.cesar.rotavital.notificacao.negocio.dominio.TipoNotificacao;
 import br.cesar.rotavital.requisicao.negocio.dominio.eventos.RequisicaoAtendida;
@@ -28,6 +29,14 @@ public class EventosDeDominioListener {
                 "Guia " + evento.numeroGuia() + " entregue",
                 "Entrega confirmada no hospital #" + evento.hospitalId()
                         + ". Requisição #" + evento.requisicaoId() + " concluída.");
+    }
+
+    @EventListener
+    public void quandoGuiaCancelada(GuiaCancelada evento) {
+        notificacoes.notificar(TipoNotificacao.EXPEDICAO_CANCELADA,
+                "Guia " + evento.numeroGuia() + " cancelada",
+                "Expedição para o hospital #" + evento.hospitalId() + " cancelada. Requisição #"
+                        + evento.requisicaoId() + " voltou para pronta para expedir.");
     }
 }
 

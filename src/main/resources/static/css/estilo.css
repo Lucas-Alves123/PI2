@@ -468,3 +468,12 @@ aside.sidebar .logout-btn:hover {
   background-color: rgba(255, 255, 255, 0.07);
   color: #f8fafc;
 }
+
+aside.sidebar .usuario-logado {
+  padding: 4px 14px 10px;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
