@@ -45,7 +45,8 @@ br.cesar.rotavital/
 ├── requisicao/
 │   ├── apresentacao/RequisicoesWebController.java
 │   ├── negocio/
-│   │   ├── aplicacao/RequisicaoService.java, AlocacaoFefoService.java, ConclusaoDaRequisicaoListener.java
+│   │   ├── aplicacao/RequisicaoService.java, AlocacaoFefoService.java, ConclusaoDaRequisicaoListener.java,
+│   │   │             RequisicaoParaExpedicao.java, ResumoRequisicoes.java
 │   │   └── dominio/Requisicao.java, Alocacao.java, StatusRequisicao.java, StatusAlocacao.java, Urgencia.java
 │   │       └── eventos/RequisicaoAtendida.java
 │   └── dados/RequisicaoRepositoryJpa.java, AlocacaoRepositoryJpa.java
@@ -59,7 +60,7 @@ br.cesar.rotavital/
 │   ├── apresentacao/ExpedicaoWebController.java
 │   ├── negocio/
 │   │   ├── aplicacao/ExpedicaoService.java
-│   │   └── dominio/GuiaExpedicao.java, StatusExpedicao.java, eventos/GuiaEntregue.java
+│   │   └── dominio/GuiaExpedicao.java, StatusExpedicao.java, eventos/GuiaEntregue.java, eventos/GuiaCancelada.java
 │   └── dados/GuiaExpedicaoRepositoryJpa.java
 ├── hospitais/
 │   ├── apresentacao/HospitaisWebController.java
@@ -79,12 +80,15 @@ br.cesar.rotavital/
 │   │   └── dominio/Notificacao.java, TipoNotificacao.java
 │   └── dados/NotificacaoRepositoryJpa.java
 ├── identidade/
-│   ├── apresentacao/SecurityConfig.java
+│   ├── apresentacao/SecurityConfig.java, LoginController.java, UsuarioLogadoAdvice.java
 │   ├── negocio/
 │   │   ├── aplicacao/AutenticacaoService.java
 │   │   └── dominio/Usuario.java, PerfilUsuario.java
 │   └── dados/UsuarioRepositoryJpa.java
+├── painel/
+│   └── apresentacao/DashboardWebController.java
 └── shared/
+    ├── apresentacao/ErrosDeRegraAdvice.java
     ├── TipoSanguineo.java
     ├── Validade.java
     ├── TipoAbo.java, TipoRh.java, Componente.java
@@ -94,7 +98,7 @@ br.cesar.rotavital/
 Diferenças em relação ao plano original da Parte 2:
 - Os objetos de valor `TipoSanguineo` e `Validade` ficaram no pacote `shared` para serem compartilhados entre `estoque` e `requisicao` sem duplicar regra de negócio.
 - Os contextos conceituais de Requisição e Alocação (`dominio.md`) foram consolidados no módulo `requisicao` para manter as invariantes do agregado na mesma transação.
-- Os eventos `AlertaTemperatura` (Telemetria -> Notificação) e de estoque (Estoque -> Notificação), previstos no mapa de contextos, não foram implementados nesta versão (foram implementados `RequisicaoAtendida` e `GuiaEntregue`).
+- Os eventos `AlertaTemperatura` (Telemetria -> Notificação) e de estoque (Estoque -> Notificação), previstos no mapa de contextos, não foram implementados nesta versão (foram implementados `RequisicaoAtendida`, `GuiaEntregue` e `GuiaCancelada`).
 - A Expedição consulta a Requisição chamando a interface pública `RequisicaoService` diretamente, em vez de aguardar o evento `RequisicaoAtendida` como previsto inicialmente no plano.
 
 ### Onde estão o agregado, os objetos de valor e os eventos
@@ -106,6 +110,18 @@ Diferenças em relação ao plano original da Parte 2:
 - **Eventos de domínio:**
   - `RequisicaoAtendida`: disparado quando a requisição completa todas as alocações e ouvido pelo contexto de Notificação.
   - `GuiaEntregue`: disparado ao confirmar a entrega da guia e ouvido pelos contextos de Requisição (para concluir o pedido) e Notificação.
+  - `GuiaCancelada`: disparado ao cancelar uma guia em preparação ou em trânsito e ouvido pelos contextos de Requisição (que volta para `ATENDIDA`, com as mesmas bolsas reservadas, e pode receber nova guia) e Notificação.
+
+### Apresentação: telas e tratamento de erros
+
+- Na tela de Expedição, a seção "Nova Expedição" fica sempre visível; as guias aparecem em "Em andamento" (com Despachar, Confirmar entrega e Cancelar) e em "Histórico" (entregues e canceladas).
+- A barra lateral mostra o nome do usuário logado (`UsuarioLogadoAdvice`) e o botão **Sair**, que encerra a sessão e volta ao login.
+- Quando uma ação viola uma regra de negócio (`RegraDeNegocioException`, por exemplo CNPJ já cadastrado), `ErrosDeRegraAdvice` volta para a tela da seção com a mensagem da regra, em vez da página de erro genérica.
+
+### Banco de dados (Flyway)
+
+- [`V1__schema_inicial.sql`](src/main/resources/db/migration/V1__schema_inicial.sql): esquema inicial e dados sintéticos.
+- [`V2__notificacao_expedicao_cancelada.sql`](src/main/resources/db/migration/V2__notificacao_expedicao_cancelada.sql): acrescenta o tipo de notificação `EXPEDICAO_CANCELADA`.
 
 ## Como rodar os testes
 
@@ -117,7 +133,11 @@ Diferenças em relação ao plano original da Parte 2:
 ./mvnw verify
 ```
 
-- Os testes unitários ficam em `src/test/java/br/cesar/rotavital/` (`RequisicaoTest`, `ValidadeTest`, `CompatibilidadeTest`, `BolsaTest` e `RegrasDeArquiteturaTest`).
+- Os testes unitários ficam em `src/test/java/br/cesar/rotavital/`:
+  - Domínio e objetos de valor (sem banco nem Spring): `RequisicaoTest`, `ValidadeTest`, `CompatibilidadeTest`, `BolsaTest`, `HospitalTest`, `GuiaExpedicaoTest`.
+  - Aplicação: `NotificacaoDeExpedicaoTest`, `NomeDeExibicaoTest`.
+  - Telas, com Spring MVC e segurança (`@WebMvcTest`, sem banco): `SairDaSessaoTest`, `UsuarioLogadoTest`, `MensagemDeErroNaTelaTest`.
+  - Arquitetura: `RegrasDeArquiteturaTest` (ArchUnit).
 - Os cenários Gherkin ficam em [`src/test/resources/features/h1_alocacao_fefo.feature`](src/test/resources/features/h1_alocacao_fefo.feature) e são executados pelo Cucumber (`AceitacaoIT` e `AlocacaoSteps`).
 
 ## Como subir a aplicação com Docker
