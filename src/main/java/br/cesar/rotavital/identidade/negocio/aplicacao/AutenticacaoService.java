@@ -35,5 +35,11 @@ public class AutenticacaoService implements UserDetailsService {
                 List.of(new SimpleGrantedAuthority("ROLE_" + usuario.getPerfil().name()))
         );
     }
+
+    public String nomeDeExibicao(String login) {
+        return usuarioRepository.findByLogin(login)
+                .map(Usuario::getNome)
+                .orElse(login);
+    }
 }
 

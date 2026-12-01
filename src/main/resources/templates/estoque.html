@@ -21,6 +21,7 @@
     <a href="/telemetria">🌡️ Telemetria</a>
   </nav>
   <form th:action="@{/logout}" method="post" class="logout-form">
+    <div class="usuario-logado" th:if="${usuarioLogado}" th:text="${usuarioLogado}"></div>
     <button type="submit" class="logout-btn">🚪 Sair</button>
   </form>
 </aside>

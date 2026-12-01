@@ -4,6 +4,7 @@ import br.cesar.rotavital.hospitais.apresentacao.HospitaisWebController;
 import br.cesar.rotavital.hospitais.negocio.aplicacao.HospitalService;
 import br.cesar.rotavital.identidade.apresentacao.LoginController;
 import br.cesar.rotavital.identidade.apresentacao.SecurityConfig;
+import br.cesar.rotavital.identidade.negocio.aplicacao.AutenticacaoService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -27,6 +28,9 @@ class SairDaSessaoTest {
 
     @MockBean
     private HospitalService hospitalService;
+
+    @MockBean
+    private AutenticacaoService autenticacao;
 
     @Test
     @WithMockUser
